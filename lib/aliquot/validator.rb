@@ -168,21 +168,12 @@ module Aliquot
       rule(:expirationYear).validate(:year?)
     end
 
-    # Cryptogram and ECI belong to tokenized cards only.
-    Dry::Validation.register_macro(:not_defined?) do
-      key.failure('cannot be defined') if key?
-    end
-
     class ECv1_PaymentMethodDetailsContract < CommonPaymentMethodDetailsContract
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:pan).filled(:str?)
-        optional(:cryptogram)
-        optional(:eciIndicator)
       end
 
       rule(:pan).validate(:integer_string?, :pan?)
-      rule(:cryptogram).validate(:not_defined?)
-      rule(:eciIndicator).validate(:not_defined?)
     end
 
     class ECv1_TokenizedPaymentMethodDetailsContract < CommonPaymentMethodDetailsContract
@@ -203,13 +194,9 @@ module Aliquot
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:pan).filled(:str?)
         required(:authMethod).filled(:str?, included_in?: %w[PAN_ONLY])
-        optional(:cryptogram)
-        optional(:eciIndicator)
       end
 
       rule(:pan).validate(:integer_string?, :pan?)
-      rule(:cryptogram).validate(:not_defined?)
-      rule(:eciIndicator).validate(:not_defined?)
     end
 
     class ECv2_TokenizedPaymentMethodDetailsContract < CommonPaymentMethodDetailsContract

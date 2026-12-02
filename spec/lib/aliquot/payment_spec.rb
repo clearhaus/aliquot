@@ -149,14 +149,15 @@ describe Aliquot::Payment do
         expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'PAN_ONLY')
       end
 
-      it 'rejects PAN_ONLY with an eciIndicator' do
+      # As in 2.3.1, extra fields on PAN_ONLY are not rejected.
+      it 'accepts PAN_ONLY with an eciIndicator' do
         generator.payment_method_details = generator.build_payment_method_details.merge('eciIndicator' => '05')
-        expect { subject.call }.to raise_error(Aliquot::ValidationError, /eciIndicator cannot be defined/)
+        expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'PAN_ONLY')
       end
 
-      it 'rejects PAN_ONLY with a cryptogram' do
+      it 'accepts PAN_ONLY with a cryptogram' do
         generator.payment_method_details = generator.build_payment_method_details.merge('cryptogram' => 'AAAAAAAAAAAAAAAAAAAAAAAAAAA=')
-        expect { subject.call }.to raise_error(Aliquot::ValidationError, /cryptogram cannot be defined/)
+        expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'PAN_ONLY')
       end
     end
 
