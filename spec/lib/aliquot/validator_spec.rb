@@ -30,12 +30,12 @@ shared_examples 'Validator Spec' do
 
       it 'must be base64' do
         generator.signature = 'not base64'
-        is_expected.to dissatisfy_schema(schema, {signature: ['must be Base64', 'must be base64-encoded ANS.1 value']})
+        is_expected.to dissatisfy_schema(schema, {signature: ['must be Base64', 'must be base64-encoded ASN.1 value']})
       end
 
       it 'must be asn1' do
         generator.signature = Base64.strict_encode64('base64')
-        is_expected.to dissatisfy_schema(schema, {signature: ['must be base64-encoded ANS.1 value']})
+        is_expected.to dissatisfy_schema(schema, {signature: ['must be base64-encoded ASN.1 value']})
       end
     end
 

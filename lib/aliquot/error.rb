@@ -23,9 +23,6 @@ module Aliquot
   # Thrown if there was an error validating the input data
   class ValidationError < Error; end
 
-  # Thrown if JSON is invalid.
-  class FormatError < Error; end
-
   # When shared_secret is invalid
   class InvalidSharedSecretError < Error; end
 
