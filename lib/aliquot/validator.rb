@@ -21,7 +21,6 @@ module Aliquot
       base64_asn1?:    'must be base64-encoded ASN.1 value',
       json?:           'must be valid JSON',
 
-      is_authMethodCryptogram3DS: 'authMethod CRYPTOGRAM_3DS or 3DS requires eciIndicator',
       is_authMethodCard:          'eciIndicator/cryptogram/3dsCryptogram must be omitted when PAN_ONLY',
     }.freeze
 
@@ -169,19 +168,28 @@ module Aliquot
       rule(:expirationYear).validate(:year?)
     end
 
+    # Cryptogram and ECI belong to tokenized cards only.
+    Dry::Validation.register_macro(:not_defined?) do
+      key.failure('cannot be defined') if key?
+    end
+
     class ECv1_PaymentMethodDetailsContract < CommonPaymentMethodDetailsContract
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:pan).filled(:str?)
+        optional(:cryptogram)
+        optional(:eciIndicator)
       end
 
       rule(:pan).validate(:integer_string?, :pan?)
+      rule(:cryptogram).validate(:not_defined?)
+      rule(:eciIndicator).validate(:not_defined?)
     end
 
     class ECv1_TokenizedPaymentMethodDetailsContract < CommonPaymentMethodDetailsContract
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:dpan).filled(:str?)
         required(:threedsCryptogram).filled(:str?)
-        required(:eciIndicator).filled(:str?)
+        optional(:eciIndicator).filled(:str?) # Google Pay does not always send an ECI
         required(:authMethod).filled(:str?, included_in?: %w[3DS])
       end
 
@@ -193,16 +201,20 @@ module Aliquot
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:pan).filled(:str?)
         required(:authMethod).filled(:str?, included_in?: %w[PAN_ONLY])
+        optional(:cryptogram)
+        optional(:eciIndicator)
       end
 
       rule(:pan).validate(:integer_string?, :pan?)
+      rule(:cryptogram).validate(:not_defined?)
+      rule(:eciIndicator).validate(:not_defined?)
     end
 
     class ECv2_TokenizedPaymentMethodDetailsContract < CommonPaymentMethodDetailsContract
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:pan).filled(:str?)
         required(:cryptogram).filled(:str?)
-        required(:eciIndicator).filled(:str?)
+        optional(:eciIndicator).filled(:str?) # Google Pay does not always send an ECI
         required(:authMethod).filled(:str?, included_in?: %w[CRYPTOGRAM_3DS])
       end
 
