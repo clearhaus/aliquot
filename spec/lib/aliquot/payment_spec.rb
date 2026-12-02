@@ -128,6 +128,11 @@ describe Aliquot::Payment do
         expect { subject.call }.to_not raise_error
         expect(subject.call[:paymentMethodDetails]).to include(:authMethod => '3DS')
       end
+
+      it 'decrypts without eciIndicator' do
+        generator.payment_method_details = generator.build_payment_method_details.tap { |d| d.delete('eciIndicator') }
+        expect(subject.call[:paymentMethodDetails]).to_not include(:eciIndicator)
+      end
     end
   end
 
@@ -143,6 +148,17 @@ describe Aliquot::Payment do
         expect { subject.call }.to_not raise_error
         expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'PAN_ONLY')
       end
+
+      # As in 2.3.1, extra fields on PAN_ONLY are not rejected.
+      it 'accepts PAN_ONLY with an eciIndicator' do
+        generator.payment_method_details = generator.build_payment_method_details.merge('eciIndicator' => '05')
+        expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'PAN_ONLY')
+      end
+
+      it 'accepts PAN_ONLY with a cryptogram' do
+        generator.payment_method_details = generator.build_payment_method_details.merge('cryptogram' => 'AAAAAAAAAAAAAAAAAAAAAAAAAAA=')
+        expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'PAN_ONLY')
+      end
     end
 
     context 'tokenized' do
@@ -155,6 +171,17 @@ describe Aliquot::Payment do
       it 'decrypts' do
         expect { subject.call }.to_not raise_error
         expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'CRYPTOGRAM_3DS')
+      end
+
+      it 'decrypts without eciIndicator' do
+        generator.payment_method_details = generator.build_payment_method_details.tap { |d| d.delete('eciIndicator') }
+        expect(subject.call[:paymentMethodDetails]).to include(:authMethod => 'CRYPTOGRAM_3DS')
+        expect(subject.call[:paymentMethodDetails]).to_not include(:eciIndicator)
+      end
+
+      it 'rejects an invalid eciIndicator' do
+        generator.eci_indicator = 'ff'
+        expect { subject.call }.to raise_error(Aliquot::ValidationError, /eciIndicator must be an ECI/)
       end
     end
   end
