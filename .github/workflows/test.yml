@@ -1,6 +1,8 @@
 name: Test
 on:
-  - push
+  push:
+    branches: [master]
+  pull_request:
 
 jobs:
   test:
@@ -19,15 +21,13 @@ jobs:
           - { version: '3.4', os: ubuntu-latest }
           - { version: '4.0', os: ubuntu-latest }
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.version }}
-
-      - name: Check out repository
-        uses: actions/checkout@v3
-
-      - name: Install Gems
-        run: bundle install
+          bundler-cache: true
 
       - name: Execute tests
         run: bundle exec rspec

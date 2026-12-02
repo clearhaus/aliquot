@@ -18,7 +18,7 @@ module Aliquot
       integer_string?: 'must be string encoded integer',
       month?:          'must be a month (1..12)',
       year?:           'must be a year (2000..3000)',
-      base64_asn1?:    'must be base64-encoded ANS.1 value',
+      base64_asn1?:    'must be base64-encoded ASN.1 value',
       json?:           'must be valid JSON',
 
       is_authMethodCryptogram3DS: 'authMethod CRYPTOGRAM_3DS or 3DS requires eciIndicator',
@@ -40,13 +40,13 @@ module Aliquot
       end
     end
 
-    def self.ans1_check(value)
+    def self.asn1_check(value)
       OpenSSL::ASN1.decode(Base64.strict_decode64(value)) rescue false
     end
 
     Dry::Validation.register_macro(:base64_asn1?) do
       if key?
-        unless Aliquot::Validator.ans1_check(value)
+        unless Aliquot::Validator.asn1_check(value)
           key.failure(CUSTOM_ERRORS[:base64_asn1?])
         end
       end
@@ -127,7 +127,7 @@ module Aliquot
       rule(:signedKey).validate(:json?)
       rule(:signatures).each do
         key.failure('must be Base64') unless Aliquot::Validator.base64_check(value) &&
-                                             Aliquot::Validator.ans1_check(value)
+                                             Aliquot::Validator.asn1_check(value)
       end
     end
 
