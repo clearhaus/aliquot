@@ -1,6 +1,5 @@
 require 'json'
 require 'base64'
-require 'hkdf'
 require 'openssl'
 
 require 'aliquot/error'
@@ -191,11 +190,7 @@ module Aliquot
 
       key_len = new_cipher.key_len
 
-      key_bytes = if OpenSSL.const_defined?(:KDF) && OpenSSL::KDF.respond_to?(:hkdf)
-                    OpenSSL::KDF.hkdf(input_keying_material, hash: new_digest, salt: '', length: 2 * key_len, info: info)
-                  else
-                    HKDF.new(input_keying_material, algorithm: 'SHA256', info: info).next_bytes(2 * key_len)
-                  end
+      key_bytes = OpenSSL::KDF.hkdf(input_keying_material, hash: new_digest, salt: '', length: 2 * key_len, info: info)
 
       [key_bytes[0..key_len - 1], key_bytes[key_len..2 * key_len]]
     end
@@ -205,7 +200,11 @@ module Aliquot
       tag = @signed_message[:tag]
       mac = OpenSSL::HMAC.digest(new_digest, mac_key, data)
 
-      compare(Base64.strict_encode64(mac), tag)
+      encoded_mac = Base64.strict_encode64(mac)
+
+      # fixed_length_secure_compare raises unless the lengths are equal.
+      encoded_mac.bytesize == tag.bytesize &&
+        OpenSSL.fixed_length_secure_compare(encoded_mac, tag)
     end
 
     def decrypt(key, encrypted)
@@ -242,20 +241,6 @@ module Aliquot
 
     def new_digest
       OpenSSL::Digest::SHA256.new
-    end
-
-    def compare(a, b)
-      return false unless a.length == b.length
-
-      diffs = 0
-
-      ys = b.unpack('C*')
-
-      a.each_byte do |x|
-        diffs |= x ^ ys.shift
-      end
-
-      diffs.zero?
     end
   end
 end

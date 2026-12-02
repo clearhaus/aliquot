@@ -15,8 +15,8 @@ Gem::Specification.new do |s|
   s.required_ruby_version = '>= 2.7'
 
   s.add_runtime_dependency 'base64',         '>= 0.2'
-  s.add_runtime_dependency 'dry-validation', '>= 1.8'
-  s.add_runtime_dependency 'hkdf',           '>= 0.3', '< 1' # 1.0 removed HKDF#next_bytes
+  s.add_runtime_dependency 'dry-validation', '>= 1.9'
+  s.add_runtime_dependency 'openssl',        '>= 2.2'
 
   s.add_development_dependency 'aliquot-pay', '>= 3.0', '< 4'
   s.add_development_dependency 'rspec',       '>= 3'
