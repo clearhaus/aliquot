@@ -189,7 +189,9 @@ module Aliquot
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:dpan).filled(:str?)
         required(:threedsCryptogram).filled(:str?)
-        optional(:eciIndicator).filled(:str?) # Google Pay does not always send an ECI
+        # Not always present for CRYPTOGRAM_3DS, see "eciIndicator" in
+        # https://developers.google.com/pay/api/web/guides/resources/payment-data-cryptography
+        optional(:eciIndicator).filled(:str?)
         required(:authMethod).filled(:str?, included_in?: %w[3DS])
       end
 
@@ -214,7 +216,9 @@ module Aliquot
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:pan).filled(:str?)
         required(:cryptogram).filled(:str?)
-        optional(:eciIndicator).filled(:str?) # Google Pay does not always send an ECI
+        # Not always present for CRYPTOGRAM_3DS, see "eciIndicator" in
+        # https://developers.google.com/pay/api/web/guides/resources/payment-data-cryptography
+        optional(:eciIndicator).filled(:str?)
         required(:authMethod).filled(:str?, included_in?: %w[CRYPTOGRAM_3DS])
       end
 
