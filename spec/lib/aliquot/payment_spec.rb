@@ -37,6 +37,11 @@ shared_examples Aliquot::Payment do
     expect { subject.call }.to raise_error(Aliquot::InvalidMacError, 'MAC does not match')
   end
 
+  it 'fails gracefully when MAC has the wrong length' do
+    generator.tag = Base64.strict_encode64(Random.new.bytes(16))
+    expect { subject.call }.to raise_error(Aliquot::InvalidMacError, 'MAC does not match')
+  end
+
   # CB: Not sure how to trigger this test as JSON.parse has changed since 2.3
   #     see https://clearhaus.slack.com/archives/C3LG75WE9/p1661940442665459
   it 'rejects invalid encryptedMessage JSON gracefully'
