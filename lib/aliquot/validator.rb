@@ -21,7 +21,6 @@ module Aliquot
       base64_asn1?:    'must be base64-encoded ASN.1 value',
       json?:           'must be valid JSON',
 
-      is_authMethodCryptogram3DS: 'authMethod CRYPTOGRAM_3DS or 3DS requires eciIndicator',
       is_authMethodCard:          'eciIndicator/cryptogram/3dsCryptogram must be omitted when PAN_ONLY',
     }.freeze
 
@@ -181,7 +180,9 @@ module Aliquot
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:dpan).filled(:str?)
         required(:threedsCryptogram).filled(:str?)
-        required(:eciIndicator).filled(:str?)
+        # Not always present for CRYPTOGRAM_3DS, see "eciIndicator" in
+        # https://developers.google.com/pay/api/web/guides/resources/payment-data-cryptography
+        optional(:eciIndicator).filled(:str?)
         required(:authMethod).filled(:str?, included_in?: %w[3DS])
       end
 
@@ -202,7 +203,9 @@ module Aliquot
       json(CommonPaymentMethodDetailsContract.schema) do
         required(:pan).filled(:str?)
         required(:cryptogram).filled(:str?)
-        required(:eciIndicator).filled(:str?)
+        # Not always present for CRYPTOGRAM_3DS, see "eciIndicator" in
+        # https://developers.google.com/pay/api/web/guides/resources/payment-data-cryptography
+        optional(:eciIndicator).filled(:str?)
         required(:authMethod).filled(:str?, included_in?: %w[CRYPTOGRAM_3DS])
       end
 
