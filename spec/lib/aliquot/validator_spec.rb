@@ -76,6 +76,13 @@ shared_examples 'Validator Spec' do
         generator.signed_message = 'not valid json'
         is_expected.to dissatisfy_schema(schema, {signedMessage: ['must be valid JSON']})
       end
+
+      ['[]', '"string"', '1', 'null'].each do |json|
+        it "must be a JSON object, not #{json}" do
+          generator.signed_message = json
+          is_expected.to dissatisfy_schema(schema, {signedMessage: ['must be a JSON object']})
+        end
+      end
     end
 
     context 'SignedMessageScheme' do
@@ -269,6 +276,13 @@ shared_examples 'ECv2 PaymentMethodDetails' do
       # CB: Not sure how to trigger this test as JSON.parse has changed since 2.3
       #     see https://clearhaus.slack.com/archives/C3LG75WE9/p1661940442665459
       it 'must be valid json'
+
+      ['[]', '"string"', '1', 'null'].each do |json|
+        it "must be a JSON object, not #{json}" do
+          token['intermediateSigningKey']['signedKey'] = json
+          is_expected.to dissatisfy_schema(schema, signedKey: ['must be a JSON object'])
+        end
+      end
 
       it 'must pass' do
         expect(JSON.parse(key.to_json, symbolize_names: false)).to satisfy_schema(schema)
