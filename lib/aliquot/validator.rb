@@ -20,6 +20,7 @@ module Aliquot
       year?:           'must be a year (2000..3000)',
       base64_asn1?:    'must be base64-encoded ASN.1 value',
       json?:           'must be valid JSON',
+      json_object?:    'must be a JSON object',
 
       is_authMethodCard:          'eciIndicator/cryptogram/3dsCryptogram must be omitted when PAN_ONLY',
     }.freeze
@@ -85,10 +86,15 @@ module Aliquot
       end
     end
 
-    Dry::Validation.register_macro(:json?) do
+    # The validators expect a hash, so nested JSON must be an object.
+    Dry::Validation.register_macro(:json_object?) do
       if key?
-        json = JSON.parse(value) rescue false
-        key.failure(CUSTOM_ERRORS[:json?]) unless json
+        begin
+          json = JSON.parse(value)
+          key.failure(CUSTOM_ERRORS[:json_object?]) unless json.is_a?(Hash)
+        rescue JSON::JSONError
+          key.failure(CUSTOM_ERRORS[:json?])
+        end
       end
     end
 
@@ -123,7 +129,7 @@ module Aliquot
         required(:signedKey).filled(:str?)
         required(:signatures).array(:str?)
       end
-      rule(:signedKey).validate(:json?)
+      rule(:signedKey).validate(:json_object?)
       rule(:signatures).each do
         key.failure('must be Base64') unless Aliquot::Validator.base64_check(value) &&
                                              Aliquot::Validator.asn1_check(value)
@@ -139,7 +145,9 @@ module Aliquot
         optional(:intermediateSigningKey).hash(IntermediateSigningKeyContract.new.schema)
       end
       rule(:signature).validate(:base64?, :base64_asn1?)
-      rule(:signedMessage).validate(:json?)
+      rule(:signedMessage).validate(:json_object?)
+      # The schema above does not run the rules of IntermediateSigningKeyContract.
+      rule(intermediateSigningKey: :signedKey).validate(:json_object?)
 
       rule(:intermediateSigningKey) do
         key.failure('is missing') if values[:protocolVersion] == 'ECv2' &&

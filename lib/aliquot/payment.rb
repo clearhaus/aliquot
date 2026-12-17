@@ -22,11 +22,14 @@ module Aliquot
                    signing_keys: ENV['GOOGLE_SIGNING_KEYS'])
 
       begin
-        validation = Aliquot::Validator::Token.new(JSON.parse(token_string))
-        validation.validate
+        token = JSON.parse(token_string)
       rescue JSON::JSONError => e
         raise InputError, "token JSON is invalid, #{e.message}"
       end
+      raise InputError, 'token JSON must be an object' unless token.is_a?(Hash)
+
+      validation = Aliquot::Validator::Token.new(token)
+      validation.validate
 
       @token = validation.output
 
@@ -90,7 +93,7 @@ module Aliquot
     end
 
     def validate_intermediate_key
-      # Valid JSON as it has been checked by Token Validator.
+      # A JSON object, as checked by the Token validator.
       intermediate_key = JSON.parse(@token[:intermediateSigningKey][:signedKey])
 
       validator = Aliquot::Validator::SignedKeyValidator.new(intermediate_key)
