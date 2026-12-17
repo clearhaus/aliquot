@@ -12,6 +12,17 @@ shared_examples 'all protocol versions' do
   #     see https://clearhaus.slack.com/archives/C3LG75WE9/p1661940442665459
   it 'rejects invalid token JSON gracefully'
 
+  ['{}', '[]', '[1]', '"string"', '1', 'null'].each do |json|
+    it "rejects a token that is the JSON value #{json}" do
+      expect do
+        Aliquot::Payment.new(json,
+                             generator.shared_secret,
+                             generator.recipient_id,
+                             signing_keys: generator.extract_root_signing_keys)
+      end.to raise_error(Aliquot::Error, /is missing/)
+    end
+  end
+
   it 'rejects invalid protocolVersion' do
     generator.token['protocolVersion'] = 'InvalidProtocolVersion'
     expect { subject.call }.to raise_error(Aliquot::Error, 'supported protocol versions are ECv1, ECv2')
@@ -77,6 +88,21 @@ shared_examples 'only ECv2' do
   it 'rejects expired intermediateSigningKey' do
     generator.key_expiration = "#{Time.now.to_i - 1}000"
     expect { subject.call }.to raise_error(Aliquot::InvalidSignatureError, 'intermediate certificate is expired')
+  end
+
+  ['{}', '[]', '"string"', '1', 'null'].each do |json|
+    it "rejects a signedKey that is the JSON value #{json}" do
+      token = JSON.parse(generator.token.to_json)
+      token['intermediateSigningKey']['signedKey'] = json
+
+      expect do
+        Aliquot::Payment.new(token.to_json,
+                             generator.shared_secret,
+                             generator.recipient_id,
+                             signing_keys: generator.extract_root_signing_keys)
+          .process
+      end.to raise_error(Aliquot::Error, /is missing/)
+    end
   end
 
   it 'rejects when no signature of intermediateKey is found' do
