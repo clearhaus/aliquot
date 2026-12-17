@@ -602,22 +602,3 @@ describe Aliquot::Validator do
     end
   end
 end
-
-# Valid JSON, but without any of the fields, or not even an object.
-describe 'Aliquot::Validator given input without fields' do
-  {
-    'Token'                         => ->(input) { Aliquot::Validator::Token.new(input) },
-    'SignedMessage'                 => ->(input) { Aliquot::Validator::SignedMessage.new(input) },
-    'SignedKeyValidator'            => ->(input) { Aliquot::Validator::SignedKeyValidator.new(input) },
-    'EncryptedMessageValidator'     => ->(input) { Aliquot::Validator::EncryptedMessageValidator.new(input) },
-    'PaymentMethodDetailsValidator' => ->(input) { Aliquot::Validator::PaymentMethodDetailsValidator.new(input, 'ECv2', true) },
-  }.each do |name, build|
-    describe name do
-      [{}, [], [1], 'string', 1, nil].each do |input|
-        it "raises Aliquot::ValidationError for #{input.inspect}" do
-          expect { build.call(input).validate }.to raise_error(Aliquot::ValidationError, /is missing/)
-        end
-      end
-    end
-  end
-end

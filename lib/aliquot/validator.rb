@@ -257,9 +257,7 @@ module Aliquot
       attr_reader :output
 
       def validate
-        # dry-validation >= 1.11 raises ArgumentError on anything but a hash.
-        # Validate an empty one instead, so the missing fields are reported.
-        @validation ||= @schema.call(@input.is_a?(Hash) ? @input : {})
+        @validation ||= @schema.call(@input)
         @output = @validation.to_h
         return true if @validation.success?
         raise Aliquot::ValidationError, "validation error(s): #{error_list.join(', ')}"
